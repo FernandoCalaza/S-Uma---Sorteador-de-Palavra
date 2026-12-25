@@ -209,6 +209,90 @@
         flex-direction: column;
       }
     }
+
+    /* Tela de Início (sobreposta ao jogo) */
+    #tela-inicio {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: #f8ecd5;
+      background-image: url('background.webp');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 2.2vh, 18px);
+      padding: 2vh 4vw;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #tela-inicio.oculta {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .logo-inicio {
+      max-height: 52dvh;
+      max-width: 78vw;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(85, 65, 35, 0.16));
+    }
+
+    .subtitulo-inicio {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1.2rem, 3.2vw, 2.2rem);
+      font-weight: 700;
+      color: #2b2118;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .btn-comecar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      background: linear-gradient(180deg, #fcc438 0%, #f5a013 100%);
+      border: 2px solid #d98207;
+      border-radius: 14px;
+      padding: clamp(8px, 1.5vh, 14px) clamp(32px, 5vw, 56px);
+      cursor: pointer;
+      box-shadow:
+        0 4px 0 #c77406,
+        0 8px 20px rgba(150, 90, 0, 0.25),
+        inset 0 2px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+
+    .btn-comecar:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-comecar:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #c77406,
+        0 3px 8px rgba(150, 90, 0, 0.2),
+        inset 0 2px 1px rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-comecar svg {
+      width: 0.85em;
+      height: 0.85em;
+      fill: #ffffff;
+    }
+    
   </style>
 </head>
 <body>
@@ -422,7 +506,28 @@
       frame.style.borderColor = "#2ca8e0";
       frame.style.boxShadow = "inset 0 0 0 1px rgba(44, 168, 224, 0.25)";
       atualizarTexto("Clique para Sortear");
+
+      // Reexibe a tela de início
+      document.getElementById("tela-inicio").classList.remove("oculta");
     }
+
+    function iniciarJogo() {
+      const tela = document.getElementById("tela-inicio");
+      tela.classList.add("oculta");
+      setTimeout(() => {
+        ajustarFonte();
+      }, 50);
+      sortear();
+    }
+    
   </script>
 </body>
+  <div id="tela-inicio">
+    <img src="logo.webp" alt="Só Uma" class="logo-inicio">
+    <div class="subtitulo-inicio">Gerador de Palavras</div>
+    <button class="btn-comecar" onclick="iniciarJogo()">
+      <span>COMEÇAR</span>
+      <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
+    </button>
+  </div>
 </html>
