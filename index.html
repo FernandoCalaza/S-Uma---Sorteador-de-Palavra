@@ -80,7 +80,15 @@
       justify-content: center;
       background: #ffffff;
       box-shadow: inset 0 0 0 1px rgba(44, 168, 224, 0.25);
-      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.08s ease;
+    }
+
+    .card-frame:active {
+      transform: scale(0.985);
     }
     .card-inner {
       width: 100%;
@@ -299,7 +307,7 @@
   <div class="top-label">A palavra da vez é:</div>
 
   <main class="card-outer">
-    <div class="card-frame">
+    <div class="card-frame" onclick="sortear()">
       <div class="card-inner">
         <h1 id="palavra">Clique para Sortear</h1>
       </div>
@@ -453,6 +461,38 @@
       indiceCor = (indiceCor + 1) % coresMoldura.length;
     }
 
+    let audioCtx = null;
+
+    function tocarSomSorteio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      const agora = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      // Sobe a frequência levemente para dar sensação de "nova carta"
+      osc.frequency.setValueAtTime(520, agora);
+      osc.frequency.exponentialRampToValueAtTime(880, agora + 0.09);
+
+      gain.gain.setValueAtTime(0.18, agora);
+      gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.14);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(agora);
+      osc.stop(agora + 0.15);
+    }
+
     function ajustarFonte() {
       const el = document.getElementById("palavra");
       const container = el.parentElement;
@@ -495,6 +535,7 @@
       }
       const idx = Math.floor(Math.random() * disponiveis.length);
       const palavra = disponiveis.splice(idx, 1)[0];
+      tocarSomSorteio();
       trocarCorMoldura();
       atualizarTexto(palavra);
     }
