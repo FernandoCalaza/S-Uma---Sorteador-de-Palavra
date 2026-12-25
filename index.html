@@ -98,13 +98,13 @@
 
     #palavra {
       font-family: 'Oswald', sans-serif;
-      font-size: clamp(4.2rem, 19vw, 12.5rem);
+      font-size: clamp(4.2rem, 19vw, 14rem);
       font-weight: 600;
       color: #050505;
       text-align: center;
       line-height: 0.98;
       letter-spacing: -0.02em;
-      word-break: break-word;
+      white-space: nowrap; /* Impede quebra de linha */
       text-transform: uppercase;
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
@@ -350,14 +350,41 @@
 
     let disponiveis = [...palavras];
 
+    function ajustarFonte() {
+      const el = document.getElementById("palavra");
+      const container = el.parentElement;
+      el.style.fontSize = ""; // Reseta para o padrão de 19vw do CSS
+
+      const estilo = window.getComputedStyle(container);
+      const larguraDisponivel =
+        container.clientWidth -
+        parseFloat(estilo.paddingLeft) -
+        parseFloat(estilo.paddingRight);
+      const alturaDisponivel = container.clientHeight * 0.9;
+
+      let tamanho = parseFloat(window.getComputedStyle(el).fontSize);
+      while (
+        (el.scrollWidth > larguraDisponivel || el.scrollHeight > alturaDisponivel) &&
+        tamanho > 18
+      ) {
+        tamanho -= 2;
+        el.style.fontSize = tamanho + "px";
+      }
+    }
+
     function atualizarTexto(novoTexto) {
       const el = document.getElementById("palavra");
       el.classList.add("animating");
       setTimeout(() => {
         el.innerText = novoTexto;
+        ajustarFonte();
         el.classList.remove("animating");
       }, 150);
     }
+
+    // Reajusta automaticamente ao girar o celular ou abrir a página
+    window.addEventListener("resize", ajustarFonte);
+    window.addEventListener("DOMContentLoaded", ajustarFonte);
 
     function sortear() {
       if (disponiveis.length === 0) {
