@@ -252,15 +252,6 @@
       pointer-events: none;
     }
 
-    .logo-inicio {
-      max-height: 52dvh;
-      max-width: 78vw;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 8px 18px rgba(85, 65, 35, 0.16));
-    }
-
     .subtitulo-inicio {
       font-family: 'Oswald', sans-serif;
       font-size: clamp(1.2rem, 3.2vw, 2.2rem);
@@ -564,14 +555,10 @@
     function iniciarJogo() {
       const tela = document.getElementById("tela-inicio");
       tela.classList.add("oculta");
-      setTimeout(() => {
-        ajustarFonte();
-      }, 50);
       sortear();
     }
     
   </script>
-</body>
   <div id="tela-inicio">
     <img src="logo.png" alt="Só Uma" class="logo-inicio">
     <div class="subtitulo-inicio">Gerador de Palavras</div>
@@ -580,4 +567,5 @@
       <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
     </button>
   </div>
+</body>
 </html>
