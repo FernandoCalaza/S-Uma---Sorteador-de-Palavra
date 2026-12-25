@@ -232,9 +232,18 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(8px, 2.2vh, 18px);
-      padding: 2vh 4vw;
+      gap: clamp(4px, 1.2vh, 12px);
+      padding: 1.5vh 3vw;
       transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .logo-inicio {
+      max-height: 66dvh; /* Aumentado de 52dvh para 66dvh */
+      max-width: 88vw;  /* Aumentado de 78vw para 88vw */
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(85, 65, 35, 0.16));
     }
 
     #tela-inicio.oculta {
