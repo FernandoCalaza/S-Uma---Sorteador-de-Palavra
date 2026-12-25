@@ -80,8 +80,8 @@
       justify-content: center;
       background: #ffffff;
       box-shadow: inset 0 0 0 1px rgba(44, 168, 224, 0.25);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
-
     .card-inner {
       width: 100%;
       height: 100%;
@@ -350,6 +350,25 @@
 
     let disponiveis = [...palavras];
 
+    const coresMoldura = [
+      "#e93d34", // vermelho
+      "#f79634", // laranja
+      "#f7cf2c", // amarelo
+      "#60b83e", // verde
+      "#2ca8e0", // azul claro
+      "#7f4c9e", // roxo
+      "#ec5489"  // rosa
+    ];
+    let indiceCor = 0;
+
+    function trocarCorMoldura() {
+      const frame = document.querySelector(".card-frame");
+      const cor = coresMoldura[indiceCor];
+      frame.style.borderColor = cor;
+      frame.style.boxShadow = `inset 0 0 0 1px ${cor}40`;
+      indiceCor = (indiceCor + 1) % coresMoldura.length;
+    }
+
     function ajustarFonte() {
       const el = document.getElementById("palavra");
       const container = el.parentElement;
@@ -392,11 +411,16 @@
       }
       const idx = Math.floor(Math.random() * disponiveis.length);
       const palavra = disponiveis.splice(idx, 1)[0];
+      trocarCorMoldura();
       atualizarTexto(palavra);
     }
 
     function novoJogo() {
       disponiveis = [...palavras];
+      indiceCor = 0;
+      const frame = document.querySelector(".card-frame");
+      frame.style.borderColor = "#2ca8e0";
+      frame.style.boxShadow = "inset 0 0 0 1px rgba(44, 168, 224, 0.25)";
       atualizarTexto("Clique para Sortear");
     }
   </script>
