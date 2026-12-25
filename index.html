@@ -2,138 +2,450 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Só Uma - Gerador de Palavras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #121212; color: #fff; text-align: center; }
-    h1 { font-size: 3rem; color: #4caf50; margin-bottom: 20px; min-height: 80px; padding: 0 20px; }
-    button { font-size: 1.5rem; padding: 15px 30px; border: none; border-radius: 10px; background: #2196f3; color: white; cursor: pointer; font-weight: bold; }
-    button:active { transform: scale(0.95); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Oswald', sans-serif;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #f8ecd5;
+      background-image:
+        radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 248, 232, 0.4) 35%, rgba(242, 224, 190, 0.7) 100%),
+        repeating-conic-gradient(
+          from 0deg at 50% 48%,
+          rgba(255, 255, 255, 0.25) 0deg 12deg,
+          transparent 12deg 28deg
+        );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2.5vh 4vw 3vh 4vw;
+      position: relative;
+    }
+
+    /* Fundo decorativo com riscos coloridos e triângulos estilo Só Uma */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Pontinhos sutis de textura de papel */
+    .bg-dots {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(rgba(120, 95, 60, 0.12) 1px, transparent 1px),
+        radial-gradient(rgba(120, 95, 60, 0.08) 1px, transparent 1px);
+      background-size: 48px 48px, 73px 73px;
+      background-position: 0 0, 19px 23px;
+    }
+
+    /* Título superior */
+    .top-label {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      font-weight: 600;
+      color: #2b2118;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-top: 0.5vh;
+    }
+
+    /* Card branco grande central */
+    .card-outer {
+      position: relative;
+      z-index: 2;
+      width: min(72vw, 1100px);
+      height: min(68vh, 460px);
+      background: #ffffff;
+      border-radius: 26px;
+      padding: clamp(14px, 2.2vmin, 26px);
+      box-shadow:
+        0 12px 30px rgba(85, 65, 35, 0.14),
+        0 2px 6px rgba(85, 65, 35, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Moldura azul interna */
+    .card-frame {
+      width: 100%;
+      height: 100%;
+      border: clamp(4px, 0.65vmin, 7px) solid #2ca8e0;
+      border-radius: 10px;
+      padding: clamp(5px, 0.8vmin, 9px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(44, 168, 224, 0.25);
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      border: 2px solid #e0e0e0;
+      border-radius: 4px;
+      background: #fefefe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4%;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+
+    #palavra {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2.8rem, 11vw, 7.2rem);
+      font-weight: 600;
+      color: #050505;
+      text-align: center;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+      text-transform: uppercase;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    #palavra.animating {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+
+    /* Barra inferior */
+    .bottom-bar {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+    }
+
+    /* Botão principal Nova Palavra */
+    .btn-nova {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1.15rem, 2.5vw, 1.65rem);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      background: linear-gradient(180deg, #fcc438 0%, #f5a013 100%);
+      border: 2px solid #d98207;
+      border-radius: 12px;
+      padding: clamp(8px, 1.4vh, 14px) clamp(28px, 4.5vw, 52px);
+      cursor: pointer;
+      box-shadow:
+        0 4px 0 #c77406,
+        0 8px 18px rgba(150, 90, 0, 0.25),
+        inset 0 2px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+
+    .btn-nova:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-nova:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #c77406,
+        0 3px 8px rgba(150, 90, 0, 0.2),
+        inset 0 2px 1px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Botão discreto Novo Jogo no canto inferior direito */
+    .btn-reset {
+      position: absolute;
+      right: 1vw;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: none;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+      font-weight: 600;
+      color: #2b2118;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background: rgba(43, 33, 24, 0.08);
+    }
+
+    .btn-reset:active {
+      opacity: 0.6;
+    }
+
+    .btn-reset svg {
+      width: 1.15em;
+      height: 1.15em;
+      stroke: #2b2118;
+    }
+
+    /* Ajuste para telas em retrato (caso o usuário abra em pé) */
+    @media (orientation: portrait) {
+      .card-outer {
+        width: 92vw;
+        height: 44vh;
+      }
+      .btn-reset {
+        position: static;
+        transform: none;
+        margin-top: 12px;
+      }
+      .bottom-bar {
+        flex-direction: column;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1 id="palavra">Clique para Sortear</h1>
-  <button onclick="sortear()">Nova Palavra</button>
+  <div class="bg-dots"></div>
+
+  <!-- Riscos coloridos e triângulos inspirados na identidade visual do jogo -->
+  <svg class="bg-decor" viewBox="0 0 1950 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="gYellow" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f7cf2c" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#f7cf2c" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="gOrange" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f79634" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#f79634" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="gRed" x1="100%" y1="50%" x2="0%" y2="50%">
+        <stop offset="0%" stop-color="#e93d34" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#e93d34" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="gPink" x1="100%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#ec5489" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#ec5489" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="gPurple" x1="50%" y1="100%" x2="50%" y2="0%">
+        <stop offset="0%" stop-color="#7f4c9e" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#7f4c9e" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="gBlue" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#35a9e0" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#35a9e0" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="gGreen" x1="0%" y1="20%" x2="100%" y2="60%">
+        <stop offset="0%" stop-color="#60b83e" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#60b83e" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Riscos saindo das bordas em direção ao centro -->
+    <polygon points="810,0 870,0 915,240 885,240" fill="url(#gYellow)"/>
+    <polygon points="1310,0 1380,0 1200,260 1165,240" fill="url(#gOrange)"/>
+    <polygon points="1950,360 1950,415 1540,425 1540,400" fill="url(#gRed)"/>
+    <polygon points="1590,900 1515,900 1320,660 1355,640" fill="url(#gPink)"/>
+    <polygon points="735,900 795,900 815,650 785,650" fill="url(#gPurple)"/>
+    <polygon points="190,900 265,900 600,660 565,640" fill="url(#gBlue)"/>
+    <polygon points="0,120 0,180 390,295 405,260" fill="url(#gGreen)"/>
+
+    <!-- Triângulos sutis no fundo -->
+    <g fill="none" stroke="rgba(165,140,105,0.28)" stroke-width="2.5">
+      <polygon points="180,610 230,580 230,645"/>
+      <polygon points="110,720 155,700 140,750"/>
+      <polygon points="695,78 730,50 735,95"/>
+      <polygon points="1710,305 1765,280 1755,340"/>
+      <polygon points="1720,620 1775,600 1760,660"/>
+      <polygon points="1090,820 1145,795 1135,855"/>
+    </g>
+  </svg>
+
+  <div class="top-label">A palavra da vez é:</div>
+
+  <main class="card-outer">
+    <div class="card-frame">
+      <div class="card-inner">
+        <h1 id="palavra">Clique para Sortear</h1>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bottom-bar">
+    <button class="btn-nova" onclick="sortear()">Nova Palavra</button>
+    <button class="btn-reset" onclick="novoJogo()" title="Reiniciar lista de palavras">
+      <span>NOVO JOGO</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+        <polyline points="21 3 21 9 15 9"/>
+      </svg>
+    </button>
+  </footer>
 
   <script>
-    // Cole sua lista de palavras entre as aspas
     const palavras = [
-  "TREMEMBÉ", "FUMAÇA", "AVELÃ", "DIAMANTE", "ROSA", "AVATAR", "MOINHO", "SELVA", "FREIRA", "ROJÃO",
-  "PADEIRO", "PERFUME", "CHAMA", "ZUMBI", "CORINGA", "CHURRASCO", "PANDA", "SONHO", "CASAMENTO", "UMBIGO",
-  "BARBIE", "CHOCOLATE", "NEVE", "GRAVATA", "VENTO", "FRUTA", "ESTUDO", "GÓTICO", "TITANIC", "MÁQUINA",
-  "TABULEIRO", "BOMBEIRO", "VIDRO", "PAMONHA", "GRÉCIA", "CÉREBRO", "MÁSCARA", "CONCERTO", "TROIA", "TUBARÃO",
-  "GALHO", "CINDERELA", "CREPE", "ILHA", "TÁXI", "PELÉ", "VULCÃO", "PAIXÃO", "GALO", "ELETRICIDADE",
-  "BORBOLETA", "PÓ", "PORCELANA", "MERCADO", "CASULO", "CÉSAR", "INSTANTÂNEO", "CHAPÉU", "DENTISTA", "TRIGO",
-  "BOLO", "GARANHÃO", "MÉXICO", "BRANCO", "CARECA", "BENGALA", "MOSQUETEIRO", "FIO", "TULIPA", "AMERICANAS",
-  "QUADRO", "VAMPIRO", "CAPITALISMO", "QUADRINHOS", "HOTEL", "TAPETE", "PÔNEI", "COROA", "NOVO", "TARANTINO",
-  "GATO", "PALÁCIO", "ELEIÇÃO", "MEL", "RAMBO", "LAGARTA", "HUMOR", "ESQUINA", "ANTÁRTIDA", "SALSICHA",
-  "CÁRIE", "MANGA", "CASCÃO", "POKER", "TORTA", "CEMITÉRIO", "CUPIDO", "GUARDA-CHUVA", "SALTO", "RAIZ",
-  "CLUBE", "NATAL", "MODA", "ESTAÇÃO", "LÂMPADA", "DRINQUE", "MARIO", "ROLHA", "VIOLINO", "PÊSSEGO",
-  "GUINDASTE", "OPERAÇÃO", "RAP", "MUSA", "DEFESA", "CROCODILO", "JOALHERIA", "METRÔ", "ÓCULOS", "PICADA",
-  "CROISSANT", "FANTASMA", "CANUDO", "PREGO", "POTTER", "DARWIN", "TOMATE", "PARAQUEDAS", "CANHÃO", "BINÓCULO",
-  "DINOSSAURO", "AMARELO", "COGUMELO", "POMBO", "PIKACHU", "DOPING", "ALHO", "CUBO", "ROCKY", "LEITE",
-  "ANÃO", "CIRCO", "ELVIS", "CORTADOR", "ROCHA", "EXPLOSÃO", "PINGUIM", "CÉLULA", "GANDHI", "OASIS",
-  "FRACASSO", "HISTÓRIA", "CERVEJA", "FORRÓ", "PRESIDENTE", "FLINTSTONES", "ROBÔ", "COMÉDIA", "IDIOMA", "CABELEIREIRO",
-  "RAPOSA", "POLÍCIA", "SIMPSON", "RAIO", "JORNAL", "FRANÇA", "LUA", "LANCHONETE", "ALÇA", "FERRAMENTA",
-  "GÊNIO", "DRÁCULA", "LEÃO", "MEIA", "SEXTA-FEIRA", "CABRA", "PÃO", "DIABO", "PRIMÁRIO", "TARZAN",
-  "GODZILLA", "UNIFORME", "CHUVA", "FOGO", "CAPACETE", "GOOGLE", "ARCO", "MARTE", "GOLFE", "INGRESSO",
-  "GRANADA", "RECHEIO", "ESCOVA", "PORCO", "HUMANO", "GRUTA", "FORD", "CASSINO", "BALA", "FONTE",
-  "GUILHOTINA", "MÁGICO", "HÓQUEI", "BANANA", "LULA", "HALLOWEEN", "FICHA", "BEBÊ", "CANTIL", "PAR",
-  "MARTELO", "CHILE", "ACARAJÉ", "IMPERADOR", "PAPA", "TIRADENTES", "ELÁSTICO", "PAN", "FLASH", "TÚNEL",
-  "CORAÇÃO", "MOSCOU", "PISCINA", "UNICÓRNIO", "LARANJA", "HOLLYWOOD", "MOSQUITO", "LANÇA", "BOLSA", "FIM",
-  "CASA", "PODEROSO", "GUERRA", "CORDA", "VINHO", "GELO", "FLAUTA", "CHAMPANHE", "SAFÁRI", "ALIENÍGENA",
-  "FERRO", "BATMAN", "HINO", "NILO", "CINEMA", "JACKSON", "CIGARRO", "PULSEIRA", "CLIMA", "TORRE",
-  "REI", "BALÉ", "BANDA", "ÁLCOOL", "LAVA", "FACA", "TRAVESSEIRO", "ARMSTRONG", "ESPADA", "VOO",
-  "CAVALEIRO", "PAZ", "FLOR", "SUÍÇA", "CALENDÁRIO", "ESCADA", "ANJO", "MALUCO", "CABELO", "MATRIX",
-  "JOANINHA", "MOSTARDA", "SHERLOCK", "GARRAFA", "VÍRUS", "LUZ", "SOFÁ", "MOZART", "ANEL", "PIZZA",
-  "SOLITÁRIO", "BATATA", "ONDA", "ESCOLA", "LEGO", "MÁFIA", "GRANDE", "MÍSSIL", "MICROSOFT", "ESQUI",
-  "MELÃO", "ÂNCORA", "ISRAEL", "CACTO", "TÊNIS", "MIRAGEM", "RAMSÉS", "FOGUEIRA", "ENCRUZILHADA", "PRINCESA",
-  "ESPELHO", "BAILE", "BANHO", "POÇO", "FADA", "MONTANHA", "AMENDOIM", "LUMINÁRIA", "JEDI", "PIMENTÃO",
-  "BOCA", "CARROSSEL", "PSIQUIATRA", "GRAMA", "QUEDA", "MÚMIA", "BATERIA", "FEIRA", "KARATÊ", "PAPAGAIO",
-  "MÚSICA", "GARGANTA", "AMÉRICA", "CAFÉ", "FEBRE", "BIGODE", "BOLHA", "CORRENTE", "STARK", "BISCOITO",
-  "MITO", "FACEBOOK", "SEMENTE", "OSSO", "PONTE", "BAIRRO", "ROCK", "TIGRE", "AGULHA", "SABÃO",
-  "NINTENDO", "APOSTA", "SAL", "MANUAL", "NEBLINA", "NÚMERO", "ATLETISMO", "CAIPIRINHA", "METAL", "ATUM",
-  "OLIMPÍADAS", "ESCALAR", "ADVOGADO", "TOLKIEN", "RIO", "HEBE", "NINJA", "EDREDOM", "CAÇADOR", "LEGUME",
-  "FORNO", "TOMADA", "PÁSCOA", "MANGUEIRA", "TRILHO", "PIMENTA", "TRIÂNGULO", "BONECA", "ITÁLIA", "CENA",
-  "PIRATA", "FÉRIAS", "ELFO", "ÍMÃ", "GARFO", "PLÁSTICO", "CANA", "PAPELÃO", "PEDRA", "EVEREST",
-  "VENENO", "ESTRELA", "LOBO", "SILVA", "ANIVERSÁRIO", "POLAR", "CAMUNDONGO", "COLAR", "FAZENDA", "PORTUGAL",
-  "PRISÃO", "BURACO", "INFERNO", "ALMOÇO", "MAPA", "FILTRO", "ALADDIN", "TUBO", "CINTO", "BAR",
-  "FANTOCHE", "JOGO", "GRAMADO", "COFRE", "AVIÃO", "RÁDIO", "PERA", "GLADIADOR", "SOL", "CEREAL",
-  "RATO", "ALICATE", "SANTOS", "TABACO", "RÉGUA", "REGGAE", "ESTERCO", "LAGO", "MACACO", "FAROL",
-  "CADASTRO", "PLAYSTATION", "LOIRA", "ÍRIS", "MEMBRO", "VELA", "CHEDDAR", "SHREK", "POLO", "FAROESTE",
-  "PARAFUSO", "RASTELO", "COMPUTADOR", "STARBUCKS", "BOLA", "SÉRIE", "NINHO", "TEMPERO", "ELEFANTE", "CARNAVAL",
-  "CONCHA", "CAMÕES", "GIGANTE", "ESPUMA", "CAVERNA", "NAVIO", "BOLICHE", "VARGAS", "SEMÁFORO", "ESPIÃO",
-  "CHINELO", "FOLHA", "ONÇA", "REVOLUÇÃO", "SAARA", "CALCULADORA", "TREVO", "BOTÃO", "QUEIJO", "CHEWBACCA",
-  "ESPARTA", "PELO", "FURACÃO", "PIRÂMIDE", "ALIANÇA", "FEIJOADA", "CANADÁ", "ZOOLÓGICO", "CANO", "LIVRO",
-  "LINHA", "AUSTRÁLIA", "CASTELO", "GUARDA", "OVELHA", "AÇÚCAR", "TEATRO", "PÁ", "DUNA", "GRÁVIDA",
-  "XAROPE", "FLORESTA", "ESCAMA", "ZEUS", "BARATA", "TANGO", "MADURO", "TEMPLO", "AREIA", "BATATA-FRITA",
-  "TATUAGEM", "SPIELBERG", "MAÇÃ", "SEREIA", "BOXE", "EXTERMINADOR", "CARTA", "ALCORÃO", "PARAÍSO", "OVO",
-  "PENSAMENTO", "FRANKENSTEIN", "PRATELEIRA", "SOTAQUE", "CHUVEIRO", "TROVÃO", "JARDIM", "PINTURA", "BARRACO", "TRÉGUA",
-  "TÓQUIO", "CALCANHAR", "FRANGO", "HELICÓPTERO", "CORONEL", "TOALHA", "VÊNUS", "POLVO", "CICLO", "ÓPERA",
-  "TRADIÇÃO", "COBRA", "COPO", "PICASSO", "RELÓGIO", "TREM", "CAMARÃO", "QUARTO", "CLEÓPATRA", "JANELA",
-  "TESOURO", "PILOTO", "MICKEY", "ESGOTO", "GALÁXIA", "VINGANÇA", "CHEFE", "EMERGÊNCIA", "CRUZ", "VALSA",
-  "VIKING", "ALARME", "DANÇA", "HULK", "DESERTO", "VIÚVA-NEGRA", "MÉDICO", "MORANGO", "NUCLEAR", "LOTERIA",
-  "ÁS", "BARREIRA", "PROFESSOR", "RECEITA", "MADEIRA", "AGENTE", "TOCO", "PLANO", "CAMADA", "CAMALEÃO",
-  "AEROPORTO", "BALEIA", "DIREITO", "ARMÁRIO", "PÉ", "APOCALIPSE", "BOLSO", "CABEÇA", "ASILO", "PALHAÇO",
-  "AVENTAL", "CADEADO", "FRIO", "PRIVADA", "CANAL", "EXÉRCITO", "CASCA", "TELEFONE", "JARRO", "KIWI",
-  "ARTE", "MEMÓRIA", "URUBU", "LÂMINA", "ABRIGO", "ATRAÇÃO", "GRAVETO", "CESTA", "GIRASSOL", "PENA",
-  "BANCO", "MONSTRO", "CENOURA", "SERVIÇO", "FLECHA", "URSO", "CHUTE", "GUARANÁ", "MARCADOR", "TECLADO",
-  "BARBA", "LOUSA", "ÂNGULO", "CARRO", "MAR", "PERERECA", "SERTÃO", "LUVA", "ROLO", "TESTEMUNHA",
-  "SAUDADE", "ENFERMEIRA", "TERRA", "GALINHA", "ANTENA", "LIXEIRA", "BAÚ", "HEROÍNA", "POSTE", "CLIPE",
-  "PÁSSARO", "TELA", "PIA", "ESCONDER", "OCEANO", "COBERTOR", "DEMÔNIO", "CAIS", "APOSENTAR", "COLHER",
-  "SANGUE", "ARANHA", "ESTRADA", "CARROÇA", "BUFÊ", "BARCO", "MÊS", "VISÃO", "PILHA", "BASE",
-  "BUQUÊ", "PASSADO", "TERMÔMETRO", "ESCRITOR", "RAMPA", "TIJOLO", "DATA", "GUIA", "MORRO", "MALA",
-  "BALDE", "MESTRE", "PRATA", "LUPA", "MOLDE", "LOMBADA", "COLUNA", "INVESTIGAR", "ÔNIBUS", "ESTÁBULO",
-  "ACAMPAMENTO", "HERANÇA", "UVA", "CARAVANA", "OLHO", "CADEIRA", "QUADRA", "INSTRUMENTO", "BOMBA", "MEIO",
-  "CHARME", "POTE", "CAÇA", "SOCO", "ESCOPO", "BOCHECHA", "LÃ", "FLUIDO", "MOTIM", "ACORDE",
-  "CEREJA", "BEIJO", "RÉPTIL", "CAIXA", "REGIME", "CÍRCULO", "RAQUETE", "SALADA", "CHAVE", "DOENTE",
-  "CLASSE", "SOPA", "VIDA", "BANDEIRA", "AMIGO", "GARRA", "PACIENTE", "BALANÇO", "FÓRMULA", "GRÃO",
-  "EMPRESA", "PESCA", "ENVELOPE", "PAREDE", "FANTASIA", "BÚSSOLA", "ASSENTO", "GARAGEM", "MÃE", "CISNE",
-  "COZINHEIRO", "SHOW", "ASTRONAUTA", "SACO", "ROMANCE", "INTERIOR", "PENTE", "LHAMA", "ALMOFADA", "ARROZ",
-  "CORVO", "CAMA", "ARQUIVO", "MEIA-CALÇA", "TRATOR", "MULETA", "SAÍDA", "DEDO", "COELHO", "MASSA",
-  "DIA", "ESPANTALHO", "ÁGUA", "OURO", "TIGELA", "DECLARAÇÃO", "ORQUESTRA", "TEMPESTADE", "BRAÇO", "CABO",
-  "DESENHO", "TOUPEIRA", "RALO", "AR", "CIÊNCIA", "TAMBOR", "FERA", "CALOR", "AMEIXA", "CORTINA",
-  "MASMORRA", "DROGA", "NOTÍCIA", "LAGOA", "MOSCA", "CAMPO", "FILME", "CIRURGIA", "FEIJÃO", "DITADOR",
-  "FIGURA", "ESPAÇO", "CAVALO", "PUNHO", "CACHOEIRA", "APARTAMENTO", "TROMPETE", "DEDUÇÃO", "IGREJA", "CAMINHO",
-  "ALUCINAÇÃO", "TOPO", "VEIA", "FÁBULA", "AÇOUGUEIRO", "MOCHILA", "PIJAMA", "ÁGUIA", "PANELA", "ASSASSINO",
-  "GANCHO", "UNIVERSO", "NARIZ", "COROAÇÃO", "CAPITAL", "CHIFRE", "RESTAURANTE", "MENSAGEM", "ABACAXI", "FÍSICO",
-  "ABRAÇO", "APERITIVO", "PARQUE", "DENTE", "VASSOURA", "ICEBERG", "PATINAÇÃO", "CHICOTE", "MATERIAL", "LABIRINTO",
-  "GELEIA", "ROSTO", "NUVEM", "MULA", "SUCO", "CRIANÇA", "BOTA", "SOBREMESA", "CÁPSULA", "PORTA",
-  "LENDA", "MACHADO", "PAI", "NOZ", "TUBA", "NÍVEL", "ABELHA", "CÂMERA", "TEMPO", "PAUSA",
-  "BIBLIOTECA", "VIOLÃO", "SENTIDO", "PATO", "COWBOY", "LOCOMOTIVA", "MOLDURA", "FEITIÇO", "NASCIMENTO", "COSTA",
-  "PIRULITO", "VASO", "TRENÓ", "RUÍNA", "BOI", "LOOP", "SAGUÃO", "TOURO", "FEITICEIRO", "RIACHO",
-  "AMOR", "CAMELO", "CÉU", "PALMEIRA", "TRUFA", "MAGIA", "FENO", "CORRIDA", "MICROFONE", "GÁS",
-  "MARCA", "ARMADURA", "MINIATURA", "CELULAR", "FOGUETE", "PARTIDA", "FÉ", "PELÚCIA", "EXPOSIÇÃO", "FAMÍLIA",
-  "MEDALHA", "CORPO", "TENDA", "PRAÇA", "TRONCO", "LAMA", "PUBLICIDADE", "LENÇO", "DRAGÃO", "PISTA",
-  "CANECA", "COCO", "BRASÃO", "BARBEADOR", "CAPITÃO", "MUSEU", "CORDEIRO", "SOMBRA", "MOEDA", "MENOR",
-  "NATUREZA", "RELAÇÃO", "BARRACA", "ISQUEIRO", "PREGUIÇOSO", "REDE", "ESTÚDIO", "SOPRO", "GOLFINHO", "QUINTAL",
-  "NOITE", "GRADE", "ASA", "DESCONTO", "ABÓBORA", "NOTA", "VESTIDO", "CHANCE", "REINO", "ARQUEÓLOGO",
-  "CADERNO", "POESIA", "TERNO", "PORTO", "SERVIDOR", "ESCRITÓRIO", "CARANGUEJO", "DINAMITE", "PAPEL", "VERÃO",
-  "CORUJA", "MARROM", "FUTEBOL", "CHICLETE", "PLACA", "PÉROLA", "BEZERRO", "ATOR", "SACI", "CRÉDITO",
-  "PIANO", "CARDÁPIO", "CAMINHÃO", "LEME", "MORDIDA", "COMPRIMIDO", "MATEMÁTICA", "CHEF", "TARTARUGA", "CARREIRA",
-  "ALFINETE", "PLANTA", "MEDIDA", "ACORDEÃO", "PINTINHO", "PLANÍCIE", "ESCORPIÃO", "PELE", "TANQUE", "BLOCO",
-  "ENCANADOR", "FÍGADO", "DISCO", "MONUMENTO", "ESPÍRITO", "PODER", "BABÁ", "REPOLHO", "MÃO", "TROFÉU",
-  "PUPILA", "VAZAMENTO", "AÇO", "ARMA", "PICO", "TRIMESTRE", "VEADO", "PASTEL", "DIREÇÃO", "PLANALTO",
-  "BALSA", "VACA", "REMÉDIO", "FILA", "CHÃO", "FOCA", "CAIPIRA", "CEBOLA", "MECÂNICO", "FOSSA",
-  "MILK-SHAKE", "FESTA", "PASSO", "HERÓI", "MANHÃ", "ESCUDO", "BURRO", "MONTANHA-RUSSA", "CAVIAR", "MAQUIAGEM",
-  "SEDA", "DETETIVE", "DOMINGO", "GORJETA", "CAMISA", "ESQUELETO", "SAUNA", "CREME", "LENTE", "MOTOR",
-  "PULAR", "MUDANÇA", "OGRO", "BONÉ", "GRAXA", "CHEIRO", "ALGODÃO", "ADIÇÃO", "LIBRA", "CABANA",
-  "CARACOL", "CRIME", "EXTINTOR", "LASER", "CHÁ", "SOLA", "PINHO", "CONTA", "TRONO", "DESFILE",
-  "SOLUÇÃO", "INVERNO", "CAUDA", "ESPONJA", "NICHO", "PRIMAVERA", "HOSPITAL", "RODA", "FOTOGRAFIA", "RAINHA",
-  "ESTÁTUA", "PRAIA", "ÓLEO", "EQUIPE", "PIRES", "POPA", "BROCA", "NORTE", "LENÇOL", "MAJOR",
-  "LOJA", "BICICLETA", "PESO", "CAPA", "MERCÚRIO", "SURFE", "CANTO", "BARRIGA", "PATINETE", "SUBTERRÂNEO",
-  "MESA", "FATOR", "ORELHA", "TÚMULO", "LUXO", "GOSTO", "IPANEMA", "CONSTRUÇÃO", "DESEJO", "CONSOLE",
-  "TELEVISÃO", "MEIO-FIO", "CARGA", "PEIXE", "LAÇO", "TORRADA", "PROGRAMA", "AZULEJO", "BAGUNÇA", "VOZ",
-  "LIXO", "JUIZ", "LÁBIO", "TOM", "COMBINAÇÃO", "ÁRVORE", "TESOURA", "SUSPEITO", "FORÇA", "PRESENTE",
-  "VIAGEM", "RESPIRAÇÃO", "ZOAR", "AMBULÂNCIA", "BAIXO", "TROLL", "FUTURO", "MACARRÃO", "SELO", "CAVEIRA",
-  "BRINQUEDO", "MUNDO", "PALMA", "NERVO", "RELATÓRIO", "GÊMEO", "GAIOLA", "SOLDADO", "ÁGUA-VIVA", "BETERRABA",
-  "LAVAR", "NÓ", "MENTA", "SOLUÇO", "PEÇA", "PONTO", "INTERRUPTOR", "MILITAR", "LUGAR", "PESADELO",
-  "SHAKESPEARE", "CHOQUE", "MARMITA", "JOSÉ", "FECHADURA"
-];
+      "TREMEMBÉ", "FUMAÇA", "AVELÃ", "DIAMANTE", "ROSA", "AVATAR", "MOINHO", "SELVA", "FREIRA", "ROJÃO",
+      "PADEIRO", "PERFUME", "CHAMA", "ZUMBI", "CORINGA", "CHURRASCO", "PANDA", "SONHO", "CASAMENTO", "UMBIGO",
+      "BARBIE", "CHOCOLATE", "NEVE", "GRAVATA", "VENTO", "FRUTA", "ESTUDO", "GÓTICO", "TITANIC", "MÁQUINA",
+      "TABULEIRO", "BOMBEIRO", "VIDRO", "PAMONHA", "GRÉCIA", "CÉREBRO", "MÁSCARA", "CONCERTO", "TROIA", "TUBARÃO",
+      "GALHO", "CINDERELA", "CREPE", "ILHA", "TÁXI", "PELÉ", "VULCÃO", "PAIXÃO", "GALO", "ELETRICIDADE",
+      "BORBOLETA", "PÓ", "PORCELANA", "MERCADO", "CASULO", "CÉSAR", "INSTANTÂNEO", "CHAPÉU", "DENTISTA", "TRIGO",
+      "BOLO", "GARANHÃO", "MÉXICO", "BRANCO", "CARECA", "BENGALA", "MOSQUETEIRO", "FIO", "TULIPA", "AMERICANAS",
+      "QUADRO", "VAMPIRO", "CAPITALISMO", "QUADRINHOS", "HOTEL", "TAPETE", "PÔNEI", "COROA", "NOVO", "TARANTINO",
+      "GATO", "PALÁCIO", "ELEIÇÃO", "MEL", "RAMBO", "LAGARTA", "HUMOR", "ESQUINA", "ANTÁRTIDA", "SALSICHA",
+      "CÁRIE", "MANGA", "CASCÃO", "POKER", "TORTA", "CEMITÉRIO", "CUPIDO", "GUARDA-CHUVA", "SALTO", "RAIZ",
+      "CLUBE", "NATAL", "MODA", "ESTAÇÃO", "LÂMPADA", "DRINQUE", "MARIO", "ROLHA", "VIOLINO", "PÊSSEGO",
+      "GUINDASTE", "OPERAÇÃO", "RAP", "MUSA", "DEFESA", "CROCODILO", "JOALHERIA", "METRÔ", "ÓCULOS", "PICADA",
+      "CROISSANT", "FANTASMA", "CANUDO", "PREGO", "POTTER", "DARWIN", "TOMATE", "PARAQUEDAS", "CANHÃO", "BINÓCULO",
+      "DINOSSAURO", "AMARELO", "COGUMELO", "POMBO", "PIKACHU", "DOPING", "ALHO", "CUBO", "ROCKY", "LEITE",
+      "ANÃO", "CIRCO", "ELVIS", "CORTADOR", "ROCHA", "EXPLOSÃO", "PINGUIM", "CÉLULA", "GANDHI", "OASIS",
+      "FRACASSO", "HISTÓRIA", "CERVEJA", "FORRÓ", "PRESIDENTE", "FLINTSTONES", "ROBÔ", "COMÉDIA", "IDIOMA", "CABELEIREIRO",
+      "RAPOSA", "POLÍCIA", "SIMPSON", "RAIO", "JORNAL", "FRANÇA", "LUA", "LANCHONETE", "ALÇA", "FERRAMENTA",
+      "GÊNIO", "DRÁCULA", "LEÃO", "MEIA", "SEXTA-FEIRA", "CABRA", "PÃO", "DIABO", "PRIMÁRIO", "TARZAN",
+      "GODZILLA", "UNIFORME", "CHUVA", "FOGO", "CAPACETE", "GOOGLE", "ARCO", "MARTE", "GOLFE", "INGRESSO",
+      "GRANADA", "RECHEIO", "ESCOVA", "PORCO", "HUMANO", "GRUTA", "FORD", "CASSINO", "BALA", "FONTE",
+      "GUILHOTINA", "MÁGICO", "HÓQUEI", "BANANA", "LULA", "HALLOWEEN", "FICHA", "BEBÊ", "CANTIL", "PAR",
+      "MARTELO", "CHILE", "ACARAJÉ", "IMPERADOR", "PAPA", "TIRADENTES", "ELÁSTICO", "PAN", "FLASH", "TÚNEL",
+      "CORAÇÃO", "MOSCOU", "PISCINA", "UNICÓRNIO", "LARANJA", "HOLLYWOOD", "MOSQUITO", "LANÇA", "BOLSA", "FIM",
+      "CASA", "PODEROSO", "GUERRA", "CORDA", "VINHO", "GELO", "FLAUTA", "CHAMPANHE", "SAFÁRI", "ALIENÍGENA",
+      "FERRO", "BATMAN", "HINO", "NILO", "CINEMA", "JACKSON", "CIGARRO", "PULSEIRA", "CLIMA", "TORRE",
+      "REI", "BALÉ", "BANDA", "ÁLCOOL", "LAVA", "FACA", "TRAVESSEIRO", "ARMSTRONG", "ESPADA", "VOO",
+      "CAVALEIRO", "PAZ", "FLOR", "SUÍÇA", "CALENDÁRIO", "ESCADA", "ANJO", "MALUCO", "CABELO", "MATRIX",
+      "JOANINHA", "MOSTARDA", "SHERLOCK", "GARRAFA", "VÍRUS", "LUZ", "SOFÁ", "MOZART", "ANEL", "PIZZA",
+      "SOLITÁRIO", "BATATA", "ONDA", "ESCOLA", "LEGO", "MÁFIA", "GRANDE", "MÍSSIL", "MICROSOFT", "ESQUI",
+      "MELÃO", "ÂNCORA", "ISRAEL", "CACTO", "TÊNIS", "MIRAGEM", "RAMSÉS", "FOGUEIRA", "ENCRUZILHADA", "PRINCESA",
+      "ESPELHO", "BAILE", "BANHO", "POÇO", "FADA", "MONTANHA", "AMENDOIM", "LUMINÁRIA", "JEDI", "PIMENTÃO",
+      "BOCA", "CARROSSEL", "PSIQUIATRA", "GRAMA", "QUEDA", "MÚMIA", "BATERIA", "FEIRA", "KARATÊ", "PAPAGAIO",
+      "MÚSICA", "GARGANTA", "AMÉRICA", "CAFÉ", "FEBRE", "BIGODE", "BOLHA", "CORRENTE", "STARK", "BISCOITO",
+      "MITO", "FACEBOOK", "SEMENTE", "OSSO", "PONTE", "BAIRRO", "ROCK", "TIGRE", "AGULHA", "SABÃO",
+      "NINTENDO", "APOSTA", "SAL", "MANUAL", "NEBLINA", "NÚMERO", "ATLETISMO", "CAIPIRINHA", "METAL", "ATUM",
+      "OLIMPÍADAS", "ESCALAR", "ADVOGADO", "TOLKIEN", "RIO", "HEBE", "NINJA", "EDREDOM", "CAÇADOR", "LEGUME",
+      "FORNO", "TOMADA", "PÁSCOA", "MANGUEIRA", "TRILHO", "PIMENTA", "TRIÂNGULO", "BONECA", "ITÁLIA", "CENA",
+      "PIRATA", "FÉRIAS", "ELFO", "ÍMÃ", "GARFO", "PLÁSTICO", "CANA", "PAPELÃO", "PEDRA", "EVEREST",
+      "VENENO", "ESTRELA", "LOBO", "SILVA", "ANIVERSÁRIO", "POLAR", "CAMUNDONGO", "COLAR", "FAZENDA", "PORTUGAL",
+      "PRISÃO", "BURACO", "INFERNO", "ALMOÇO", "MAPA", "FILTRO", "ALADDIN", "TUBO", "CINTO", "BAR",
+      "FANTOCHE", "JOGO", "GRAMADO", "COFRE", "AVIÃO", "RÁDIO", "PERA", "GLADIADOR", "SOL", "CEREAL",
+      "RATO", "ALICATE", "SANTOS", "TABACO", "RÉGUA", "REGGAE", "ESTERCO", "LAGO", "MACACO", "FAROL",
+      "CADASTRO", "PLAYSTATION", "LOIRA", "ÍRIS", "MEMBRO", "VELA", "CHEDDAR", "SHREK", "POLO", "FAROESTE",
+      "PARAFUSO", "RASTELO", "COMPUTADOR", "STARBUCKS", "BOLA", "SÉRIE", "NINHO", "TEMPERO", "ELEFANTE", "CARNAVAL",
+      "CONCHA", "CAMÕES", "GIGANTE", "ESPUMA", "CAVERNA", "NAVIO", "BOLICHE", "VARGAS", "SEMÁFORO", "ESPIÃO",
+      "CHINELO", "FOLHA", "ONÇA", "REVOLUÇÃO", "SAARA", "CALCULADORA", "TREVO", "BOTÃO", "QUEIJO", "CHEWBACCA",
+      "ESPARTA", "PELO", "FURACÃO", "PIRÂMIDE", "ALIANÇA", "FEIJOADA", "CANADÁ", "ZOOLÓGICO", "CANO", "LIVRO",
+      "LINHA", "AUSTRÁLIA", "CASTELO", "GUARDA", "OVELHA", "AÇÚCAR", "TEATRO", "PÁ", "DUNA", "GRÁVIDA",
+      "XAROPE", "FLORESTA", "ESCAMA", "ZEUS", "BARATA", "TANGO", "MADURO", "TEMPLO", "AREIA", "BATATA-FRITA",
+      "TATUAGEM", "SPIELBERG", "MAÇÃ", "SEREIA", "BOXE", "EXTERMINADOR", "CARTA", "ALCORÃO", "PARAÍSO", "OVO",
+      "PENSAMENTO", "FRANKENSTEIN", "PRATELEIRA", "SOTAQUE", "CHUVEIRO", "TROVÃO", "JARDIM", "PINTURA", "BARRACO", "TRÉGUA",
+      "TÓQUIO", "CALCANHAR", "FRANGO", "HELICÓPTERO", "CORONEL", "TOALHA", "VÊNUS", "POLVO", "CICLO", "ÓPERA",
+      "TRADIÇÃO", "COBRA", "COPO", "PICASSO", "RELÓGIO", "TREM", "CAMARÃO", "QUARTO", "CLEÓPATRA", "JANELA",
+      "TESOURO", "PILOTO", "MICKEY", "ESGOTO", "GALÁXIA", "VINGANÇA", "CHEFE", "EMERGÊNCIA", "CRUZ", "VALSA",
+      "VIKING", "ALARME", "DANÇA", "HULK", "DESERTO", "VIÚVA-NEGRA", "MÉDICO", "MORANGO", "NUCLEAR", "LOTERIA",
+      "ÁS", "BARREIRA", "PROFESSOR", "RECEITA", "MADEIRA", "AGENTE", "TOCO", "PLANO", "CAMADA", "CAMALEÃO",
+      "AEROPORTO", "BALEIA", "DIREITO", "ARMÁRIO", "PÉ", "APOCALIPSE", "BOLSO", "CABEÇA", "ASILO", "PALHAÇO",
+      "AVENTAL", "CADEADO", "FRIO", "PRIVADA", "CANAL", "EXÉRCITO", "CASCA", "TELEFONE", "JARRO", "KIWI",
+      "ARTE", "MEMÓRIA", "URUBU", "LÂMINA", "ABRIGO", "ATRAÇÃO", "GRAVETO", "CESTA", "GIRASSOL", "PENA",
+      "BANCO", "MONSTRO", "CENOURA", "SERVIÇO", "FLECHA", "URSO", "CHUTE", "GUARANÁ", "MARCADOR", "TECLADO",
+      "BARBA", "LOUSA", "ÂNGULO", "CARRO", "MAR", "PERERECA", "SERTÃO", "LUVA", "ROLO", "TESTEMUNHA",
+      "SAUDADE", "ENFERMEIRA", "TERRA", "GALINHA", "ANTENA", "LIXEIRA", "BAÚ", "HEROÍNA", "POSTE", "CLIPE",
+      "PÁSSARO", "TELA", "PIA", "ESCONDER", "OCEANO", "COBERTOR", "DEMÔNIO", "CAIS", "APOSENTAR", "COLHER",
+      "SANGUE", "ARANHA", "ESTRADA", "CARROÇA", "BUFÊ", "BARCO", "MÊS", "VISÃO", "PILHA", "BASE",
+      "BUQUÊ", "PASSADO", "TERMÔMETRO", "ESCRITOR", "RAMPA", "TIJOLO", "DATA", "GUIA", "MORRO", "MALA",
+      "BALDE", "MESTRE", "PRATA", "LUPA", "MOLDE", "LOMBADA", "COLUNA", "INVESTIGAR", "ÔNIBUS", "ESTÁBULO",
+      "ACAMPAMENTO", "HERANÇA", "UVA", "CARAVANA", "OLHO", "CADEIRA", "QUADRA", "INSTRUMENTO", "BOMBA", "MEIO",
+      "CHARME", "POTE", "CAÇA", "SOCO", "ESCOPO", "BOCHECHA", "LÃ", "FLUIDO", "MOTIM", "ACORDE",
+      "CEREJA", "BEIJO", "RÉPTIL", "CAIXA", "REGIME", "CÍRCULO", "RAQUETE", "SALADA", "CHAVE", "DOENTE",
+      "CLASSE", "SOPA", "VIDA", "BANDEIRA", "AMIGO", "GARRA", "PACIENTE", "BALANÇO", "FÓRMULA", "GRÃO",
+      "EMPRESA", "PESCA", "ENVELOPE", "PAREDE", "FANTASIA", "BÚSSOLA", "ASSENTO", "GARAGEM", "MÃE", "CISNE",
+      "COZINHEIRO", "SHOW", "ASTRONAUTA", "SACO", "ROMANCE", "INTERIOR", "PENTE", "LHAMA", "ALMOFADA", "ARROZ",
+      "CORVO", "CAMA", "ARQUIVO", "MEIA-CALÇA", "TRATOR", "MULETA", "SAÍDA", "DEDO", "COELHO", "MASSA",
+      "DIA", "ESPANTALHO", "ÁGUA", "OURO", "TIGELA", "DECLARAÇÃO", "ORQUESTRA", "TEMPESTADE", "BRAÇO", "CABO",
+      "DESENHO", "TOUPEIRA", "RALO", "AR", "CIÊNCIA", "TAMBOR", "FERA", "CALOR", "AMEIXA", "CORTINA",
+      "MASMORRA", "DROGA", "NOTÍCIA", "LAGOA", "MOSCA", "CAMPO", "FILME", "CIRURGIA", "FEIJÃO", "DITADOR",
+      "FIGURA", "ESPAÇO", "CAVALO", "PUNHO", "CACHOEIRA", "APARTAMENTO", "TROMPETE", "DEDUÇÃO", "IGREJA", "CAMINHO",
+      "ALUCINAÇÃO", "TOPO", "VEIA", "FÁBULA", "AÇOUGUEIRO", "MOCHILA", "PIJAMA", "ÁGUIA", "PANELA", "ASSASSINO",
+      "GANCHO", "UNIVERSO", "NARIZ", "COROAÇÃO", "CAPITAL", "CHIFRE", "RESTAURANTE", "MENSAGEM", "ABACAXI", "FÍSICO",
+      "ABRAÇO", "APERITIVO", "PARQUE", "DENTE", "VASSOURA", "ICEBERG", "PATINAÇÃO", "CHICOTE", "MATERIAL", "LABIRINTO",
+      "GELEIA", "ROSTO", "NUVEM", "MULA", "SUCO", "CRIANÇA", "BOTA", "SOBREMESA", "CÁPSULA", "PORTA",
+      "LENDA", "MACHADO", "PAI", "NOZ", "TUBA", "NÍVEL", "ABELHA", "CÂMERA", "TEMPO", "PAUSA",
+      "BIBLIOTECA", "VIOLÃO", "SENTIDO", "PATO", "COWBOY", "LOCOMOTIVA", "MOLDURA", "FEITIÇO", "NASCIMENTO", "COSTA",
+      "PIRULITO", "VASO", "TRENÓ", "RUÍNA", "BOI", "LOOP", "SAGUÃO", "TOURO", "FEITICEIRO", "RIACHO",
+      "AMOR", "CAMELO", "CÉU", "PALMEIRA", "TRUFA", "MAGIA", "FENO", "CORRIDA", "MICROFONE", "GÁS",
+      "MARCA", "ARMADURA", "MINIATURA", "CELULAR", "FOGUETE", "PARTIDA", "FÉ", "PELÚCIA", "EXPOSIÇÃO", "FAMÍLIA",
+      "MEDALHA", "CORPO", "TENDA", "PRAÇA", "TRONCO", "LAMA", "PUBLICIDADE", "LENÇO", "DRAGÃO", "PISTA",
+      "CANECA", "COCO", "BRASÃO", "BARBEADOR", "CAPITÃO", "MUSEU", "CORDEIRO", "SOMBRA", "MOEDA", "MENOR",
+      "NATUREZA", "RELAÇÃO", "BARRACA", "ISQUEIRO", "PREGUIÇOSO", "REDE", "ESTÚDIO", "SOPRO", "GOLFINHO", "QUINTAL",
+      "NOITE", "GRADE", "ASA", "DESCONTO", "ABÓBORA", "NOTA", "VESTIDO", "CHANCE", "REINO", "ARQUEÓLOGO",
+      "CADERNO", "POESIA", "TERNO", "PORTO", "SERVIDOR", "ESCRITÓRIO", "CARANGUEJO", "DINAMITE", "PAPEL", "VERÃO",
+      "CORUJA", "MARROM", "FUTEBOL", "CHICLETE", "PLACA", "PÉROLA", "BEZERRO", "ATOR", "SACI", "CRÉDITO",
+      "PIANO", "CARDÁPIO", "CAMINHÃO", "LEME", "MORDIDA", "COMPRIMIDO", "MATEMÁTICA", "CHEF", "TARTARUGA", "CARREIRA",
+      "ALFINETE", "PLANTA", "MEDIDA", "ACORDEÃO", "PINTINHO", "PLANÍCIE", "ESCORPIÃO", "PELE", "TANQUE", "BLOCO",
+      "ENCANADOR", "FÍGADO", "DISCO", "MONUMENTO", "ESPÍRITO", "PODER", "BABÁ", "REPOLHO", "MÃO", "TROFÉU",
+      "PUPILA", "VAZAMENTO", "AÇO", "ARMA", "PICO", "TRIMESTRE", "VEADO", "PASTEL", "DIREÇÃO", "PLANALTO",
+      "BALSA", "VACA", "REMÉDIO", "FILA", "CHÃO", "FOCA", "CAIPIRA", "CEBOLA", "MECÂNICO", "FOSSA",
+      "MILK-SHAKE", "FESTA", "PASSO", "HERÓI", "MANHÃ", "ESCUDO", "BURRO", "MONTANHA-RUSSA", "CAVIAR", "MAQUIAGEM",
+      "SEDA", "DETETIVE", "DOMINGO", "GORJETA", "CAMISA", "ESQUELETO", "SAUNA", "CREME", "LENTE", "MOTOR",
+      "PULAR", "MUDANÇA", "OGRO", "BONÉ", "GRAXA", "CHEIRO", "ALGODÃO", "ADIÇÃO", "LIBRA", "CABANA",
+      "CARACOL", "CRIME", "EXTINTOR", "LASER", "CHÁ", "SOLA", "PINHO", "CONTA", "TRONO", "DESFILE",
+      "SOLUÇÃO", "INVERNO", "CAUDA", "ESPONJA", "NICHO", "PRIMAVERA", "HOSPITAL", "RODA", "FOTOGRAFIA", "RAINHA",
+      "ESTÁTUA", "PRAIA", "ÓLEO", "EQUIPE", "PIRES", "POPA", "BROCA", "NORTE", "LENÇOL", "MAJOR",
+      "LOJA", "BICICLETA", "PESO", "CAPA", "MERCÚRIO", "SURFE", "CANTO", "BARRIGA", "PATINETE", "SUBTERRÂNEO",
+      "MESA", "FATOR", "ORELHA", "TÚMULO", "LUXO", "GOSTO", "IPANEMA", "CONSTRUÇÃO", "DESEJO", "CONSOLE",
+      "TELEVISÃO", "MEIO-FIO", "CARGA", "PEIXE", "LAÇO", "TORRADA", "PROGRAMA", "AZULEJO", "BAGUNÇA", "VOZ",
+      "LIXO", "JUIZ", "LÁBIO", "TOM", "COMBINAÇÃO", "ÁRVORE", "TESOURA", "SUSPEITO", "FORÇA", "PRESENTE",
+      "VIAGEM", "RESPIRAÇÃO", "ZOAR", "AMBULÂNCIA", "BAIXO", "TROLL", "FUTURO", "MACARRÃO", "SELO", "CAVEIRA",
+      "BRINQUEDO", "MUNDO", "PALMA", "NERVO", "RELATÓRIO", "GÊMEO", "GAIOLA", "SOLDADO", "ÁGUA-VIVA", "BETERRABA",
+      "LAVAR", "NÓ", "MENTA", "SOLUÇO", "PEÇA", "PONTO", "INTERRUPTOR", "MILITAR", "LUGAR", "PESADELO",
+      "SHAKESPEARE", "CHOQUE", "MARMITA", "JOSÉ", "FECHADURA"
+    ];
+
+    let disponiveis = [...palavras];
+
+    function atualizarTexto(novoTexto) {
+      const el = document.getElementById("palavra");
+      el.classList.add("animating");
+      setTimeout(() => {
+        el.innerText = novoTexto;
+        el.classList.remove("animating");
+      }, 150);
+    }
 
     function sortear() {
-      const idx = Math.floor(Math.random() * palavras.length);
-      document.getElementById("palavra").innerText = palavras[idx];
+      if (disponiveis.length === 0) {
+        disponiveis = [...palavras];
+      }
+      const idx = Math.floor(Math.random() * disponiveis.length);
+      const palavra = disponiveis.splice(idx, 1)[0];
+      atualizarTexto(palavra);
+    }
+
+    function novoJogo() {
+      disponiveis = [...palavras];
+      atualizarTexto("Clique para Sortear");
     }
   </script>
 </body>
