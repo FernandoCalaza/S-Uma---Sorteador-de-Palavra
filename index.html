@@ -20,70 +20,49 @@
       font-family: 'Oswald', sans-serif;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background-color: #f8ecd5;
-      background-image:
-        radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 248, 232, 0.4) 35%, rgba(242, 224, 190, 0.7) 100%),
-        repeating-conic-gradient(
-          from 0deg at 50% 48%,
-          rgba(255, 255, 255, 0.25) 0deg 12deg,
-          transparent 12deg 28deg
-        );
+      background-image: url('background.webp');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 2.5vh 4vw 3vh 4vw;
+      gap: clamp(8px, 2vh, 16px);
+      padding: clamp(8px, 2vh, 18px) 3vw clamp(10px, 2.5vh, 22px) 3vw;
       position: relative;
-    }
-
-    /* Fundo decorativo com riscos coloridos e triângulos estilo Só Uma */
-    .bg-decor {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    /* Pontinhos sutis de textura de papel */
-    .bg-dots {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image:
-        radial-gradient(rgba(120, 95, 60, 0.12) 1px, transparent 1px),
-        radial-gradient(rgba(120, 95, 60, 0.08) 1px, transparent 1px);
-      background-size: 48px 48px, 73px 73px;
-      background-position: 0 0, 19px 23px;
     }
 
     /* Título superior */
     .top-label {
       position: relative;
       z-index: 2;
+      flex-shrink: 0;
       font-size: clamp(1rem, 2.2vw, 1.5rem);
       font-weight: 600;
       color: #2b2118;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       text-align: center;
-      margin-top: 0.5vh;
     }
 
-    /* Card branco grande central */
+    /* Card branco grande central — ocupando quase toda a largura */
     .card-outer {
       position: relative;
       z-index: 2;
-      width: min(72vw, 1100px);
-      height: min(68vh, 460px);
+      flex: 1;
+      min-height: 0;
+      width: min(92vw, 1400px);
+      max-height: 520px;
       background: #ffffff;
       border-radius: 26px;
-      padding: clamp(14px, 2.2vmin, 26px);
+      padding: clamp(10px, 2vmin, 22px);
       box-shadow:
-        0 12px 30px rgba(85, 65, 35, 0.14),
-        0 2px 6px rgba(85, 65, 35, 0.08);
+        0 12px 30px rgba(85, 65, 35, 0.16),
+        0 2px 6px rgba(85, 65, 35, 0.1);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -93,7 +72,7 @@
     .card-frame {
       width: 100%;
       height: 100%;
-      border: clamp(4px, 0.65vmin, 7px) solid #2ca8e0;
+      border: clamp(4px, 0.7vmin, 7px) solid #2ca8e0;
       border-radius: 10px;
       padding: clamp(5px, 0.8vmin, 9px);
       display: flex;
@@ -112,18 +91,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 4%;
+      padding: 0 3%;
       box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.04);
       overflow: hidden;
     }
 
     #palavra {
       font-family: 'Oswald', sans-serif;
-      font-size: clamp(2.8rem, 11vw, 7.2rem);
+      font-size: clamp(3.2rem, 13vw, 8.8rem);
       font-weight: 600;
       color: #050505;
       text-align: center;
-      line-height: 1.05;
+      line-height: 1.02;
       letter-spacing: -0.01em;
       word-break: break-word;
       text-transform: uppercase;
@@ -139,11 +118,12 @@
     .bottom-bar {
       position: relative;
       z-index: 2;
+      flex-shrink: 0;
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 58px;
+      min-height: 52px;
     }
 
     /* Botão principal Nova Palavra */
@@ -214,11 +194,11 @@
       stroke: #2b2118;
     }
 
-    /* Ajuste para telas em retrato (caso o usuário abra em pé) */
+    /* Ajuste para telas em retrato (caso abra em pé) */
     @media (orientation: portrait) {
       .card-outer {
-        width: 92vw;
-        height: 44vh;
+        width: 94vw;
+        max-height: 45vh;
       }
       .btn-reset {
         position: static;
@@ -232,61 +212,6 @@
   </style>
 </head>
 <body>
-  <div class="bg-dots"></div>
-
-  <!-- Riscos coloridos e triângulos inspirados na identidade visual do jogo -->
-  <svg class="bg-decor" viewBox="0 0 1950 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="gYellow" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#f7cf2c" stop-opacity="0.85"/>
-        <stop offset="100%" stop-color="#f7cf2c" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="gOrange" x1="100%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#f79634" stop-opacity="0.85"/>
-        <stop offset="100%" stop-color="#f79634" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="gRed" x1="100%" y1="50%" x2="0%" y2="50%">
-        <stop offset="0%" stop-color="#e93d34" stop-opacity="0.85"/>
-        <stop offset="100%" stop-color="#e93d34" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="gPink" x1="100%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#ec5489" stop-opacity="0.85"/>
-        <stop offset="100%" stop-color="#ec5489" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="gPurple" x1="50%" y1="100%" x2="50%" y2="0%">
-        <stop offset="0%" stop-color="#7f4c9e" stop-opacity="0.85"/>
-        <stop offset="100%" stop-color="#7f4c9e" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="gBlue" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#35a9e0" stop-opacity="0.85"/>
-        <stop offset="100%" stop-color="#35a9e0" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="gGreen" x1="0%" y1="20%" x2="100%" y2="60%">
-        <stop offset="0%" stop-color="#60b83e" stop-opacity="0.85"/>
-        <stop offset="100%" stop-color="#60b83e" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-
-    <!-- Riscos saindo das bordas em direção ao centro -->
-    <polygon points="810,0 870,0 915,240 885,240" fill="url(#gYellow)"/>
-    <polygon points="1310,0 1380,0 1200,260 1165,240" fill="url(#gOrange)"/>
-    <polygon points="1950,360 1950,415 1540,425 1540,400" fill="url(#gRed)"/>
-    <polygon points="1590,900 1515,900 1320,660 1355,640" fill="url(#gPink)"/>
-    <polygon points="735,900 795,900 815,650 785,650" fill="url(#gPurple)"/>
-    <polygon points="190,900 265,900 600,660 565,640" fill="url(#gBlue)"/>
-    <polygon points="0,120 0,180 390,295 405,260" fill="url(#gGreen)"/>
-
-    <!-- Triângulos sutis no fundo -->
-    <g fill="none" stroke="rgba(165,140,105,0.28)" stroke-width="2.5">
-      <polygon points="180,610 230,580 230,645"/>
-      <polygon points="110,720 155,700 140,750"/>
-      <polygon points="695,78 730,50 735,95"/>
-      <polygon points="1710,305 1765,280 1755,340"/>
-      <polygon points="1720,620 1775,600 1760,660"/>
-      <polygon points="1090,820 1145,795 1135,855"/>
-    </g>
-  </svg>
-
   <div class="top-label">A palavra da vez é:</div>
 
   <main class="card-outer">
